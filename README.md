@@ -67,7 +67,7 @@ CODE_AS_VIDEO_BROWSER_TESTS=1 python -m unittest discover -s tests -p test_audit
 
 PowerShell：`$env:CODE_AS_VIDEO_BROWSER_TESTS=1`。Windows 預設用 `msedge`，其他平台用 Chromium，可用 `CODE_AS_VIDEO_MOTION_TEST_CHANNEL`（msedge／chrome）覆寫；單一子程序逾時 `CODE_AS_VIDEO_MOTION_TEST_TIMEOUT_SECONDS`（預設 90）。逾時只代表 **INCOMPLETE**（測試以 skip 並註明 `INCOMPLETE` 呈現），不是通過也不是品質失敗，不可當作綠燈；驗收須看輸出有無 skip。
 
-CI 在 Ubuntu 與 Windows 上執行（不設 `PYTHONUTF8`，確保 Windows 終端也不會因編碼出錯）。
+CI 在 Windows 上執行（不設 `PYTHONUTF8`，確保 Windows 終端也不會因編碼出錯）。
 
 ## 來源
 
