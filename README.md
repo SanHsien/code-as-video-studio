@@ -80,3 +80,15 @@ CI 在 Windows 上執行（不設 `PYTHONUTF8`，確保 Windows 終端也不會�
 ---
 
 [![Support me on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/SanHsien) [![台灣贊助（綠界 ECPay）](https://img.shields.io/badge/%E5%8F%B0%E7%81%A3%E8%B4%8A%E5%8A%A9-%E7%B6%A0%E7%95%8C%20ECPay-2EA44F?style=for-the-badge)](https://p.ecpay.com.tw/C93537C)
+
+## 比較兩次渲染的抽樣畫面
+
+先建立兩個空目錄 before、after，沿用動態分鏡稽核的環境與相同取樣設定。使用 UTF-8 儲存 JSON，保留每次產生的 PNG。
+
+    python tools/audit_motion_storyboard.py first.html --output-dir before --json > before/report.json
+    python tools/audit_motion_storyboard.py second.html --output-dir after --json > after/report.json
+    python tools/compare_renders.py before after
+
+比較工具只需要 Pillow。依報告的影格編號與毫秒時間對齊，從各目錄讀取 frame_0000.png 等檔案，逐像素比較 RGBA。輸出差異最大的五格、改變像素數和矩形範圍（不含右、下界）。0 表示抽樣畫面相同，1 表示有變動，2 表示資料不足或不能比較。原分鏡品質門檻仍須另行通過。請固定字型、瀏覽器與解析度。未取樣的時間、音訊和效能均未比較。
+
+感謝 [ai-inbox 的簡報評估](https://github.com/SanHsien/ai-inbox/blob/41ef1d3/docs/cinematic-deck-3d-slides-eval.md) 與 MarketingAgent 評估提供跨版比對構想。以現有影格獨立實作，未引入上游工具或素材。
