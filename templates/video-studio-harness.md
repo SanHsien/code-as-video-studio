@@ -101,6 +101,24 @@ $$Frame = f(t, state)$$
 - **Remotion 原則**：使用 `useCurrentFrame()` 與 `interpolate()` 進行數學插值，嚴禁使用 `setInterval` 或 `requestAnimationFrame` 進行不可控時間步進。
 - **HTML Canvas / WebCodecs 原則**：暴露全局 `window.seek(targetTimeInSeconds)` 函式，供外層無頭瀏覽器（Playwright / Puppeteer）逐幀截圖轉碼。
 
+### 3.5 音效清單與對點算例
+加音效前先列清單，每列都要有對應的畫面動作；填不出動作就刪掉那個音效。公式與五種對準時刻見 [`docs/cinetic-motion-dictionary.md` 2.4](../docs/cinetic-motion-dictionary.md)。
+
+以下是虛構的 10 秒產品片，60 FPS、120 BPM（每半拍 15 幀），旁白在 3.0～6.0 秒，音效都以原速播放：
+
+| 畫面動作 | 要對準的時刻（類型） | 音檔 | 對點 | 開始時間 | 與旁白重疊時的音量 |
+| :--- | :--- | :--- | :---: | :--- | :--- |
+| 標題揭曉 | 0.750 秒，第 45 幀（`arrival`） | `riser-1s-soft` | 0.982 秒 | 0.750 − 0.982 = −0.232 → **0 秒播放，開頭剪掉 0.232 秒** | 不重疊，不調整 |
+| 卡片從 3.250 滑到 3.750 秒，`smooth` 曲線 | 3.500 秒，第 210 幀（`move-peak`，移動正中央） | `whoosh-medium-medium` | 0.209 秒 | 3.500 − 0.209 = **3.291 秒** | 重疊，先降 3 dB |
+| 按下「開始」按鈕 | 6.250 秒，第 375 幀（`instant`） | `click-button-medium` | 0.009 秒 | 6.250 − 0.009 = **6.241 秒** | 不重疊，不調整 |
+
+- **負數例驗算**：剪掉 0.232 秒後，對點變成 0.982 − 0.232 = 0.750 秒，仍落在標題揭曉那一刻。剪點加 20 毫秒淡入。
+- **咻聲不對準動作開頭**：若用 3.250 秒計算，會提早 0.25 秒出聲。
+- **音量**：表中降幅是音效庫的建議起點；混音後再確認音效峰值比旁白低 6～10 dB。
+- **最後要有人試聽**：數字算對，不代表好聽。
+
+**選用音源**：[Wyzowl SFX Kit](https://github.com/wyzowl/sfx-kit)（320 個音效，CC0 1.0，可商用、不必標示來源），算例的對點與降幅取自它的 [`sounds.json`](https://github.com/wyzowl/sfx-kit/blob/main/sounds.json)（2027-01-02 查證）。感謝作者公開。需要時再下載，不把音檔提交進 repo；用其他音源時，要自己量出對點時間。
+
 ---
 
 ## 4. 專案常駐規範範本：`CLAUDE.md`
@@ -158,6 +176,7 @@ metadata:
 1. 根據產品核心亮點，規劃 15~30 秒的分鏡時間線。
 2. 匹配 `cinematic-shot` 運鏡（Hero Close-up -> Feature Pan -> Isometric Orbit）。
 3. 對齊 BPM 音樂節拍網格，設定各鏡頭關鍵影格點。
+4. 需要音效時先列音效清單：畫面動作、對準時刻與類型、音檔、對點時間、開始時間、與旁白重疊時的音量。開始時間 = 對準時刻 − 對點時間；沒有對應動作就不放。
 
 ### 階段三：確定性代碼實作 (seek(t) Implementation)
 1. 編寫單檔 HTML/Canvas 或 Remotion 組件。
